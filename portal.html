@@ -78,7 +78,7 @@ td.val{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;overflow-wrap:a
       <button class="btn dark" id="authBtn" style="width:100%;margin-top:8px" type="submit">Sign in</button>
     </form>
     <p class="switch"><span id="switchText">New here?</span> <button type="button" id="switchBtn">Create an account</button></p>
-    <span class="demo hide" id="demoBadge">Demo mode: data stays in this tab and nothing is sent</span>
+    <span class="demo hide" id="demoBadge">Demo mode: data stays in this browser and nothing is sent. Use a throwaway password.</span>
   </div>
 </section>
 
@@ -147,19 +147,24 @@ var EMAIL_RE=/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 /* ---------- demo API (same contract as the real backend) ---------- */
 var demo=(function(){
   var users={},domains={},boxes={},cur=null;
+  var KEY='testmd_demo_v1';
+  try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved){users=saved.users||{};domains=saved.domains||{};boxes=saved.boxes||{}}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({users:users,domains:domains,boxes:boxes}))}catch(e){}}
   function fail(s,m){var e=new Error(m);e.status=s;throw e}
   return function(path,method,body){
     var m;
+    if(path==='/logout'){cur=null;return {ok:true}}
     if(path==='/signup'){
       var e=String(body.email||'').trim().toLowerCase();
       if(!EMAIL_RE.test(e))fail(400,'Enter a valid email address');
       if(String(body.password||'').length<10)fail(400,'Password must be at least 10 characters');
       if(users[e])fail(409,'An account with this email already exists');
-      users[e]={email:e,pw:body.password,plan:'starter'};cur=e;return {token:'demo',user:{email:e,plan:'starter'}};
+      users[e]={email:e,pw:body.password,plan:'starter'};save();cur=e;return {token:'demo',user:{email:e,plan:'starter'}};
     }
     if(path==='/login'){
       var u=users[String(body.email||'').trim().toLowerCase()];
-      if(!u||u.pw!==body.password)fail(401,'Email or password is incorrect');
+      if(!u)fail(401,'No demo account exists in this browser yet. Click "Create an account" first.');
+      if(u.pw!==body.password)fail(401,'Email or password is incorrect');
       cur=u.email;return {token:'demo',user:{email:u.email,plan:u.plan}};
     }
     if(!cur)fail(401,'Please sign in again');
@@ -170,7 +175,7 @@ var demo=(function(){
       var d=String(body.name||'').trim().toLowerCase();
       if(!DOMAIN_RE.test(d))fail(400,'Enter a domain like example.com');
       if(domains[d])fail(409,'This domain is already added');
-      domains[d]=cur;return {name:d};
+      domains[d]=cur;save();return {name:d};
     }
     if(path==='/webmail')return {url:'https://mail.example.com'};
     m=path.match(/^\/domains\/([^/]+)(\/.*)?$/);
@@ -179,7 +184,7 @@ var demo=(function(){
       var rest=m[2]||'';
       if(rest===''&&method==='DELETE'){
         if(Object.keys(boxes).some(function(k){return k.indexOf(dn+':')===0}))fail(409,'Delete the mailboxes on this domain first');
-        delete domains[dn];return {ok:true};
+        delete domains[dn];save();return {ok:true};
       }
       if(rest==='/dns')return {records:CONFIG.DEMO_MX.map(function(h,i){return {type:'MX',name:'@',value:h,priority:(i+1)*10}}).concat([
         {type:'TXT',name:'@',value:'v=spf1 include:spf.example-mail.net ~all'},
@@ -191,10 +196,10 @@ var demo=(function(){
         if(String(body.password||'').length<10)fail(400,'Password must be at least 10 characters');
         if(mine.length>=PLANS[users[cur].plan].max)fail(402,'Your plan allows '+PLANS[users[cur].plan].max+' mailbox(es). Upgrade to add more.');
         if(boxes[dn+':'+l])fail(409,'That mailbox already exists');
-        boxes[dn+':'+l]={owner:cur,address:l+'@'+dn};return {address:l+'@'+dn};
+        boxes[dn+':'+l]={owner:cur,address:l+'@'+dn};save();return {address:l+'@'+dn};
       }
       var mm=rest.match(/^\/mailboxes\/([^/]+)$/);
-      if(mm&&method==='DELETE'){delete boxes[dn+':'+decodeURIComponent(mm[1])];return {ok:true}}
+      if(mm&&method==='DELETE'){delete boxes[dn+':'+decodeURIComponent(mm[1])];save();return {ok:true}}
     }
     fail(404,'Not found');
   };
@@ -257,7 +262,7 @@ $('authForm').addEventListener('submit',function(ev){
   }).catch(function(e){say($('authMsg'),e.message,'err')}).then(function(){busy(btn,false)});
 });
 $('logout').addEventListener('click',function(){
-  token=null;state.domain=null;$('app').classList.add('hide');$('auth').classList.remove('hide');setMode('login');
+  token=null;if(!CONFIG.API_BASE)api('/logout','POST',{});state.domain=null;$('app').classList.add('hide');$('auth').classList.remove('hide');setMode('login');
 });
 
 /* ---------- app ---------- */
