@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5f3">
+<title>test#md Mail - Customer portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5f3;--ink:#14110f;--mut:#6d6862;--line:rgba(20,17,15,.12);--acc:#ff4f2e;--card:#fff;--r:18px;--ok:#16794a;--bad:#b3261e}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3,.logo{font-family:'Inter Tight',Inter,sans-serif;letter-spacing:-.03em;line-height:1.1}
+em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400}
+button,input{font:inherit;color:inherit}
+.logo{font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--acc);display:inline-block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:15px;border:1px solid var(--line);background:#fff;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px -12px rgba(20,17,15,.5)}
+.btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.sm{padding:6px 14px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid rgba(255,79,46,.45);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.muted{color:var(--mut);font-size:14px}
+.msg{margin-top:14px;font-size:14px;min-height:20px}
+.msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+.hide{display:none!important}
+#auth{display:grid;place-items:center;min-height:100vh;padding:24px}
+#auth .card{width:100%;max-width:420px;padding:32px}
+#auth h1{font-size:34px;margin:22px 0 6px}
+.demo{display:inline-block;margin-top:16px;padding:6px 12px;border-radius:999px;background:#fff3ef;border:1px solid rgba(255,79,46,.35);font-size:12.5px}
+.switch{margin-top:18px;font-size:14px;color:var(--mut)}
+.switch button{background:none;border:0;color:var(--ink);font-weight:600;text-decoration:underline;cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:rgba(247,245,243,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .in{max-width:1100px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.who{display:flex;align-items:center;gap:12px;font-size:14px}
+.plan{padding:3px 10px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;text-transform:capitalize}
+.layout{max-width:1100px;margin:0 auto;padding:28px 20px 60px;display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}
+.dlist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.dlist button{width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+.dlist button[aria-current="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tabs{display:flex;gap:6px;margin:16px 0;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:10px 14px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+td.val{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1;min-width:150px}
+.at{align-self:center;padding-top:20px;color:var(--mut)}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.usage{height:6px;background:var(--line);border-radius:6px;margin-top:8px;overflow:hidden}
+.usage span{display:block;height:100%;background:var(--acc)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="auth" aria-label="Sign in">
+  <div class="card">
+    <div class="logo"><i></i>test#md Mail</div>
+    <h1 id="authTitle">Welcome <em>back</em></h1>
+    <p class="muted">Manage your domains and mailboxes in one place.</p>
+    <form id="authForm" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="pw">Password <span class="muted" id="pwHint"></span></label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <div class="msg" id="authMsg" role="alert"></div>
+      <button class="btn dark" id="authBtn" style="width:100%;margin-top:8px" type="submit">Sign in</button>
+    </form>
+    <p class="switch"><span id="switchText">New here?</span> <button type="button" id="switchBtn">Create an account</button></p>
+    <span class="demo hide" id="demoBadge">Demo mode: data stays in this tab and nothing is sent</span>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <header><div class="in">
+    <div class="logo"><i></i>test#md Mail</div>
+    <div class="who"><span id="whoEmail"></span><span class="plan" id="whoPlan"></span><button class="btn sm" id="webmailBtn">Open webmail</button><button class="btn sm" id="logout">Sign out</button></div>
+  </div></header>
+  <div class="layout">
+    <aside class="card">
+      <h2 style="font-size:20px">Your domains</h2>
+      <ul class="dlist" id="dlist"></ul>
+      <form id="domForm" novalidate>
+        <label for="newDomain">Add a domain</label>
+        <input id="newDomain" placeholder="example.com" autocapitalize="none" spellcheck="false">
+        <button class="btn dark sm" style="margin-top:10px" type="submit">Add domain</button>
+        <div class="msg" id="domMsg" role="alert"></div>
+      </form>
+      <div class="muted" style="margin-top:14px">Mailboxes used</div>
+      <div class="usage"><span id="usageBar" style="width:0"></span></div>
+      <div class="muted" id="usageText" style="margin-top:6px"></div>
+    </aside>
+    <main class="card" id="panel">
+      <div class="empty" id="noDomain">Add your first domain to start creating mailboxes.</div>
+      <div id="domainView" class="hide">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h2 id="domTitle" style="font-size:26px;overflow-wrap:anywhere"></h2>
+          <button class="btn sm danger" id="delDomain">Remove domain</button>
+        </div>
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tabMbx" aria-selected="true">Mailboxes</button>
+          <button role="tab" id="tabDns" aria-selected="false">DNS records</button>
+        </div>
+        <div id="mbxPane">
+          <form id="mbxForm" novalidate>
+            <div class="row">
+              <div><label for="local">Mailbox name</label><input id="local" placeholder="hello" autocapitalize="none" spellcheck="false"></div>
+              <span class="at">@<span id="atDomain"></span></span>
+              <div><label for="mpw">Password</label><input id="mpw" type="password" autocomplete="new-password" placeholder="10+ characters"></div>
+              <button class="btn dark" type="submit">Create</button>
+            </div>
+            <div class="msg" id="mbxMsg" role="alert"></div>
+          </form>
+          <table><thead><tr><th>Address</th><th style="width:1%"></th></tr></thead><tbody id="mbxBody"></tbody></table>
+        </div>
+        <div id="dnsPane" class="hide">
+          <p class="muted" style="margin-bottom:12px">Add these records at the company where you bought your domain. Changes can take a few hours, sometimes up to 48, to spread.</p>
+          <table><thead><tr><th>Type</th><th>Name</th><th>Value</th><th style="width:1%"></th></tr></thead><tbody id="dnsBody"></tbody></table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+// Leave API_BASE empty to run in demo mode. After the backend is deployed, put its URL here.
+var CONFIG={API_BASE:'',DEMO_MX:['mx1.example-mail.net','mx2.example-mail.net']};
+var PLANS={starter:{max:1},standard:{max:10},pro:{max:50}};
+var $=function(id){return document.getElementById(id)};
+var DOMAIN_RE=/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+var LOCAL_RE=/^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/;
+var EMAIL_RE=/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
+
+/* ---------- demo API (same contract as the real backend) ---------- */
+var demo=(function(){
+  var users={},domains={},boxes={},cur=null;
+  function fail(s,m){var e=new Error(m);e.status=s;throw e}
+  return function(path,method,body){
+    var m;
+    if(path==='/signup'){
+      var e=String(body.email||'').trim().toLowerCase();
+      if(!EMAIL_RE.test(e))fail(400,'Enter a valid email address');
+      if(String(body.password||'').length<10)fail(400,'Password must be at least 10 characters');
+      if(users[e])fail(409,'An account with this email already exists');
+      users[e]={email:e,pw:body.password,plan:'starter'};cur=e;return {token:'demo',user:{email:e,plan:'starter'}};
+    }
+    if(path==='/login'){
+      var u=users[String(body.email||'').trim().toLowerCase()];
+      if(!u||u.pw!==body.password)fail(401,'Email or password is incorrect');
+      cur=u.email;return {token:'demo',user:{email:u.email,plan:u.plan}};
+    }
+    if(!cur)fail(401,'Please sign in again');
+    var mine=Object.keys(boxes).filter(function(k){return boxes[k].owner===cur});
+    if(path==='/me')return {email:cur,plan:users[cur].plan,limits:{maxMailboxes:PLANS[users[cur].plan].max},mailboxCount:mine.length};
+    if(path==='/domains'&&method==='GET')return {domains:Object.keys(domains).filter(function(d){return domains[d]===cur}).map(function(n){return {name:n}})};
+    if(path==='/domains'&&method==='POST'){
+      var d=String(body.name||'').trim().toLowerCase();
+      if(!DOMAIN_RE.test(d))fail(400,'Enter a domain like example.com');
+      if(domains[d])fail(409,'This domain is already added');
+      domains[d]=cur;return {name:d};
+    }
+    if(path==='/webmail')return {url:'https://mail.example.com'};
+    m=path.match(/^\/domains\/([^/]+)(\/.*)?$/);
+    if(m){
+      var dn=decodeURIComponent(m[1]);if(domains[dn]!==cur)fail(404,'Domain not found');
+      var rest=m[2]||'';
+      if(rest===''&&method==='DELETE'){
+        if(Object.keys(boxes).some(function(k){return k.indexOf(dn+':')===0}))fail(409,'Delete the mailboxes on this domain first');
+        delete domains[dn];return {ok:true};
+      }
+      if(rest==='/dns')return {records:CONFIG.DEMO_MX.map(function(h,i){return {type:'MX',name:'@',value:h,priority:(i+1)*10}}).concat([
+        {type:'TXT',name:'@',value:'v=spf1 include:spf.example-mail.net ~all'},
+        {type:'TXT',name:'_dmarc',value:'v=DMARC1; p=none; rua=mailto:dmarc@'+dn}])};
+      if(rest==='/mailboxes'&&method==='GET')return {mailboxes:Object.keys(boxes).filter(function(k){return k.indexOf(dn+':')===0}).map(function(k){return {address:boxes[k].address}})};
+      if(rest==='/mailboxes'&&method==='POST'){
+        var l=String(body.local||'').trim().toLowerCase();
+        if(!LOCAL_RE.test(l))fail(400,'Use letters, numbers, dots, dashes or underscores');
+        if(String(body.password||'').length<10)fail(400,'Password must be at least 10 characters');
+        if(mine.length>=PLANS[users[cur].plan].max)fail(402,'Your plan allows '+PLANS[users[cur].plan].max+' mailbox(es). Upgrade to add more.');
+        if(boxes[dn+':'+l])fail(409,'That mailbox already exists');
+        boxes[dn+':'+l]={owner:cur,address:l+'@'+dn};return {address:l+'@'+dn};
+      }
+      var mm=rest.match(/^\/mailboxes\/([^/]+)$/);
+      if(mm&&method==='DELETE'){delete boxes[dn+':'+decodeURIComponent(mm[1])];return {ok:true}}
+    }
+    fail(404,'Not found');
+  };
+})();
+
+/* ---------- API client ---------- */
+var token=null;
+function api(path,method,body){
+  method=method||'GET';
+  if(!CONFIG.API_BASE){
+    return new Promise(function(res,rej){setTimeout(function(){try{res(demo(path,method,body))}catch(e){rej(e)}},180)});
+  }
+  return fetch(CONFIG.API_BASE.replace(/\/$/,'')+path,{
+    method:method,
+    headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{}),
+    body:body?JSON.stringify(body):undefined
+  }).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(d){
+      if(!r.ok){var e=new Error(d.error||'Request failed');e.status=r.status;throw e}
+      return d;
+    });
+  });
+}
+
+/* ---------- helpers ---------- */
+function el(tag,props,kids){
+  var n=document.createElement(tag);
+  Object.keys(props||{}).forEach(function(k){
+    if(k==='text')n.textContent=props[k];else if(k==='on')Object.keys(props.on).forEach(function(ev){n.addEventListener(ev,props.on[ev])});
+    else n.setAttribute(k,props[k]);
+  });
+  (kids||[]).forEach(function(c){n.appendChild(c)});
+  return n;
+}
+function say(node,text,kind){node.textContent=text||'';node.className='msg'+(kind?' '+kind:'')}
+function busy(btn,on){btn.disabled=on}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+
+/* ---------- auth ---------- */
+var mode='login';
+if(!CONFIG.API_BASE)$('demoBadge').classList.remove('hide');
+function setMode(m){
+  mode=m;var s=m==='signup';
+  $('authTitle').textContent='';
+  $('authTitle').appendChild(document.createTextNode(s?'Create your ':'Welcome '));
+  $('authTitle').appendChild(el('em',{text:s?'account':'back'}));
+  $('authBtn').textContent=s?'Create account':'Sign in';
+  $('switchText').textContent=s?'Already have an account?':'New here?';
+  $('switchBtn').textContent=s?'Sign in':'Create an account';
+  $('pwHint').textContent=s?'(10+ characters)':'';
+  $('pw').setAttribute('autocomplete',s?'new-password':'current-password');
+  say($('authMsg'),'');
+}
+$('switchBtn').addEventListener('click',function(){setMode(mode==='login'?'signup':'login')});
+$('authForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var btn=$('authBtn');busy(btn,true);say($('authMsg'),'');
+  api('/'+mode,'POST',{email:$('email').value,password:$('pw').value}).then(function(d){
+    token=d.token;$('pw').value='';enter();
+  }).catch(function(e){say($('authMsg'),e.message,'err')}).then(function(){busy(btn,false)});
+});
+$('logout').addEventListener('click',function(){
+  token=null;state.domain=null;$('app').classList.add('hide');$('auth').classList.remove('hide');setMode('login');
+});
+
+/* ---------- app ---------- */
+var state={domain:null,tab:'mbx',me:null};
+function enter(){
+  $('auth').classList.add('hide');$('app').classList.remove('hide');
+  refreshMe();loadDomains();
+}
+function refreshMe(){
+  return api('/me').then(function(me){
+    state.me=me;$('whoEmail').textContent=me.email;$('whoPlan').textContent=me.plan;
+    var max=me.limits.maxMailboxes;
+    $('usageText').textContent=me.mailboxCount+' of '+max+' on the '+me.plan+' plan';
+    $('usageBar').style.width=Math.min(100,Math.round(me.mailboxCount/max*100))+'%';
+  }).catch(onAuthError);
+}
+function onAuthError(e){if(e&&e.status===401){$('logout').click();say($('authMsg'),e.message,'err')}else throw e}
+function loadDomains(){
+  return api('/domains').then(function(d){
+    var ul=$('dlist');clear(ul);
+    d.domains.forEach(function(x){
+      var b=el('button',{type:'button',text:x.name,'aria-current':String(state.domain===x.name)},[]);
+      b.addEventListener('click',function(){select(x.name)});
+      ul.appendChild(el('li',{},[b]));
+    });
+    if(state.domain&&!d.domains.some(function(x){return x.name===state.domain}))state.domain=null;
+    if(!state.domain&&d.domains.length)state.domain=d.domains[0].name;
+    showDomain();
+  }).catch(onAuthError);
+}
+function select(name){state.domain=name;loadDomains()}
+function showDomain(){
+  var has=!!state.domain;
+  $('noDomain').classList.toggle('hide',has);$('domainView').classList.toggle('hide',!has);
+  if(!has)return;
+  $('domTitle').textContent=state.domain;$('atDomain').textContent=state.domain;
+  setTab(state.tab);
+}
+function setTab(t){
+  state.tab=t;
+  $('tabMbx').setAttribute('aria-selected',String(t==='mbx'));$('tabDns').setAttribute('aria-selected',String(t==='dns'));
+  $('mbxPane').classList.toggle('hide',t!=='mbx');$('dnsPane').classList.toggle('hide',t!=='dns');
+  if(t==='mbx')loadMailboxes();else loadDns();
+}
+$('tabMbx').addEventListener('click',function(){setTab('mbx')});
+$('tabDns').addEventListener('click',function(){setTab('dns')});
+
+$('domForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var name=$('newDomain').value.trim().toLowerCase();say($('domMsg'),'');
+  api('/domains','POST',{name:name}).then(function(){
+    $('newDomain').value='';state.domain=name;state.tab='dns';return loadDomains();
+  }).then(function(){say($('domMsg'),'Domain added. Add the DNS records shown on the right.','ok')})
+  .catch(function(e){say($('domMsg'),e.message,'err')});
+});
+$('delDomain').addEventListener('click',function(){
+  if(!confirm('Remove '+state.domain+'? This cannot be undone.'))return;
+  api('/domains/'+encodeURIComponent(state.domain),'DELETE').then(function(){state.domain=null;return loadDomains()})
+  .catch(function(e){alert(e.message)});
+});
+
+function loadMailboxes(){
+  var d=state.domain;
+  return api('/domains/'+encodeURIComponent(d)+'/mailboxes').then(function(r){
+    if(d!==state.domain)return;
+    var tb=$('mbxBody');clear(tb);
+    if(!r.mailboxes.length){tb.appendChild(el('tr',{},[el('td',{colspan:'2',class:'empty',text:'No mailboxes yet.'})]));return}
+    r.mailboxes.forEach(function(m){
+      var local=m.address.split('@')[0];
+      var del=el('button',{type:'button',class:'btn sm danger',text:'Delete'});
+      del.addEventListener('click',function(){
+        if(!confirm('Delete '+m.address+' and all its mail?'))return;
+        api('/domains/'+encodeURIComponent(d)+'/mailboxes/'+encodeURIComponent(local),'DELETE')
+          .then(function(){return Promise.all([loadMailboxes(),refreshMe()])}).catch(function(e){alert(e.message)});
+      });
+      tb.appendChild(el('tr',{},[el('td',{text:m.address}),el('td',{},[del])]));
+    });
+  }).catch(onAuthError);
+}
+$('mbxForm').addEventListener('submit',function(ev){
+  ev.preventDefault();say($('mbxMsg'),'');
+  var btn=ev.target.querySelector('button[type=submit]');busy(btn,true);
+  api('/domains/'+encodeURIComponent(state.domain)+'/mailboxes','POST',{local:$('local').value,password:$('mpw').value}).then(function(r){
+    $('local').value='';$('mpw').value='';say($('mbxMsg'),r.address+' is ready.','ok');
+    return Promise.all([loadMailboxes(),refreshMe()]);
+  }).catch(function(e){say($('mbxMsg'),e.message,'err')}).then(function(){busy(btn,false)});
+});
+
+function loadDns(){
+  var d=state.domain;
+  return api('/domains/'+encodeURIComponent(d)+'/dns').then(function(r){
+    if(d!==state.domain)return;
+    var tb=$('dnsBody');clear(tb);
+    r.records.forEach(function(rec){
+      var val=rec.priority?rec.priority+' '+rec.value:rec.value;
+      var copy=el('button',{type:'button',class:'btn sm',text:'Copy'});
+      copy.addEventListener('click',function(){
+        var done=function(){copy.textContent='Copied';setTimeout(function(){copy.textContent='Copy'},1400)};
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(rec.value).then(done,function(){});
+      });
+      tb.appendChild(el('tr',{},[el('td',{text:rec.type}),el('td',{text:rec.name}),el('td',{class:'val',text:val}),el('td',{},[copy])]));
+    });
+  }).catch(onAuthError);
+}
+
+$('webmailBtn').addEventListener('click',function(){
+  api('/webmail').then(function(r){
+    if(/^https:\/\//.test(r.url))window.open(r.url,'_blank','noopener');
+  }).catch(function(e){alert(e.message)});
+});
+
+setMode('login');
+})();
+</script>
+</body>
+</html>
